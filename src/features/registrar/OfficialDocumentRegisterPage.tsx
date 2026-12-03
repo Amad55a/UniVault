@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import {
   api,
+  apiUrl,
   ApiError,
   type OfficialDocumentAcademicYear,
   type OfficialDocumentCategory,
@@ -321,7 +322,7 @@ export function OfficialDocumentRegisterPage({ role, view = 'register' }: Props)
                           </>}
                           {document.status === 'pending_verification' && !document.canVerify && document.verificationActionReason && <span className="max-w-40 text-[11px] text-[#737373]">{document.verificationActionReason}</span>}
                           {document.status === 'verified_official' && document.canVerify && <Button type="button" variant="secondary" className="h-8 px-2 text-xs" disabled={busyId === document.id} onClick={() => beginDecision(document, 'revoked')}>Revoke</Button>}
-                          {['pending_verification', 'verified_official'].includes(document.status) && <a className="inline-flex h-8 items-center gap-1 px-2 text-xs font-semibold text-[#16834A] hover:underline" href={`/api/official-documents/${encodeURIComponent(document.id)}/download`}><FileCheck2 size={13} />Download</a>}
+                          {['pending_verification', 'verified_official'].includes(document.status) && <a className="inline-flex h-8 items-center gap-1 px-2 text-xs font-semibold text-[#16834A] hover:underline" href={apiUrl(`/official-documents/${encodeURIComponent(document.id)}/download`)}><FileCheck2 size={13} />Download</a>}
                         </div>
                       </td>
                     </tr>

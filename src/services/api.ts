@@ -1,4 +1,10 @@
-const API_BASE = '/api'
+const configuredApiOrigin = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
+const productionApiOrigin = 'https://univault-backend-ooh9.onrender.com'
+const API_BASE = `${configuredApiOrigin || (import.meta.env.PROD ? productionApiOrigin : '')}/api`
+
+export function apiUrl(path: string) {
+  return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`
+}
 
 export type WorkspaceNotification = {
   id: string
@@ -160,14 +166,14 @@ async function request(path: string, options: RequestInit = {}) {
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
   let csrfHeader: Record<string, string> = {}
   if (options.method && options.method !== 'GET') {
-    const csrfResponse = await fetch(`${API_BASE}/auth/csrf`, { credentials: 'include' })
+    const csrfResponse = await fetch(apiUrl('/auth/csrf'), { credentials: 'include' })
     if (csrfResponse.ok) {
       const data = await csrfResponse.json()
       csrfHeader = { 'X-CSRFToken': data.csrfToken }
     }
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetch(apiUrl(path), {
     ...options,
     credentials: 'include',
     headers: {
@@ -185,7 +191,7 @@ async function request(path: string, options: RequestInit = {}) {
 }
 
 async function requestBlob(path: string) {
-  const response = await fetch(`${API_BASE}${path}`, { credentials: 'include' })
+  const response = await fetch(apiUrl(path), { credentials: 'include' })
   if (!response.ok) {
     const data = await response.json().catch(() => ({})) as { error?: string }
     throw new ApiError(data.error || 'Unable to download file', response.status)
@@ -323,7 +329,7 @@ export const api = {
     }>,
   documents: () => request('/workspace/documents'),
   async downloadDocument(documentId: string): Promise<Blob> {
-    const response = await fetch(`${API_BASE}/workspace/documents/${documentId}/download`, {
+    const response = await fetch(apiUrl(`/workspace/documents/${documentId}/download`), {
       credentials: 'include',
     })
     if (!response.ok) {
@@ -338,7 +344,7 @@ export const api = {
     request(`/workspace/documents/${documentId}`, { method: 'PUT', body: formData }),
   async downloadDocumentVersion(documentId: string, versionNumber: number): Promise<Blob> {
     const response = await fetch(
-      `${API_BASE}/workspace/documents/${documentId}/versions/${versionNumber}/download`,
+      apiUrl(`/workspace/documents/${documentId}/versions/${versionNumber}/download`),
       { credentials: 'include' },
     )
     if (!response.ok) {
@@ -432,7 +438,7 @@ export const api = {
     onProgress: (progress: number) => void,
     endpoint = '/official-documents',
   ): Promise<OfficialDocumentItem> => {
-    const csrfResponse = await fetch(`${API_BASE}/auth/csrf`, { credentials: 'include' })
+    const csrfResponse = await fetch(apiUrl('/auth/csrf'), { credentials: 'include' })
     const csrfData = await csrfResponse.json().catch(() => ({}))
     if (!csrfResponse.ok || typeof csrfData.csrfToken !== 'string') {
       throw new Error(csrfData.error || 'Unable to prepare a secure upload')
@@ -440,7 +446,7 @@ export const api = {
 
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest()
-      xhr.open('POST', `${API_BASE}${endpoint}`)
+      xhr.open('POST', apiUrl(endpoint))
       xhr.withCredentials = true
       xhr.setRequestHeader('X-CSRFToken', csrfData.csrfToken)
       xhr.upload.addEventListener('progress', (event) => {

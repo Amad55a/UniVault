@@ -3,7 +3,7 @@ import { Award, Check, ClipboardCheck, FileText, GraduationCap, X } from 'lucide
 import { AppShell } from '../../layouts/AppShell'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { api, type OfficialDocumentItem } from '../../services/api'
+import { api, apiUrl, type OfficialDocumentItem } from '../../services/api'
 
 type Summary = { stats: Record<string, number> }
 type RecordItem = { id: string; studentId: string; studentName?: string; title: string; type: string; details: Record<string, unknown>; courseId: string | null; createdAt: string }
@@ -448,7 +448,7 @@ export function RegistrarDashboard({ page = 'overview', oversight = false }: { p
               <div key={certificate.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div><p className="text-sm font-semibold text-[#111111]">{certificate.title}</p><p className="mt-1 text-xs text-[#737373]">{certificate.studentName} · {certificate.studentUniversityId} · {certificate.studentFaculty} · {certificate.studentDepartment} · {certificate.studentProgram} · {certificate.issuer} · {certificate.serialNumber || 'No serial number'} · {certificate.issueDate || 'Issue date unavailable'} · {certificate.isOfficial ? 'official' : 'submitted'} · {certificate.verificationStatus.replaceAll('_', ' ')}</p>
                   {(certificate.academicRecords?.length || certificate.verificationHistory?.length) ? <details className="mt-2 text-xs"><summary className="cursor-pointer font-semibold text-[#16834A]">Academic record and verification history</summary><div className="mt-2 space-y-1">{certificate.academicRecords?.map((record, index) => <p key={`record-${index}`}>Academic record: {record.title} ({record.type})</p>)}{certificate.verificationHistory?.map((event, index) => <p key={`history-${index}`}>{event.at} · {event.verifier || 'System'} · {event.decision || event.action}{event.comments ? ` · ${event.comments}` : ''}</p>)}</div></details> : null}
-                  {certificate.officialDocumentId && <div className="mt-3 flex gap-3"><a className="text-xs font-semibold text-[#16834A] underline" target="_blank" rel="noreferrer" href={`/api/official-documents/${certificate.officialDocumentId}/preview`}>Secure PDF preview</a><a className="text-xs font-semibold text-[#16834A] underline" href={`/api/official-documents/${certificate.officialDocumentId}/download`}>Download PDF</a></div>}
+                  {certificate.officialDocumentId && <div className="mt-3 flex gap-3"><a className="text-xs font-semibold text-[#16834A] underline" target="_blank" rel="noreferrer" href={apiUrl(`/official-documents/${certificate.officialDocumentId}/preview`)}>Secure PDF preview</a><a className="text-xs font-semibold text-[#16834A] underline" href={apiUrl(`/official-documents/${certificate.officialDocumentId}/download`)}>Download PDF</a></div>}
                   {certificate.verificationId && (
                     <div className="mt-2 flex items-center gap-3">
                       {certificate.verificationQrCode && <img src={certificate.verificationQrCode} alt={`QR code to verify ${certificate.title}`} className="h-16 w-16 rounded border border-[#e7e7e7] bg-white p-1" />}
@@ -513,7 +513,7 @@ export function RegistrarDashboard({ page = 'overview', oversight = false }: { p
                 <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{document.title}</p><p className="text-xs text-[#737373]">{document.studentUniversityId || 'University repository'} · {document.filename} · {document.category} · {document.status.replace(/_/g, ' ')}</p></div>
                 {document.canVerify && document.status === 'pending_verification' && <Button type="button" className="h-9 px-3 text-xs" disabled={busyId === document.id} onClick={() => void updateOfficialDocument(document, 'verified_official')}>Verify official</Button>}
                 {document.canVerify && document.status === 'pending_verification' && <Button type="button" variant="secondary" className="h-9 px-3 text-xs" disabled={busyId === document.id} onClick={() => void updateOfficialDocument(document, 'rejected')}>Reject</Button>}
-                <a href={`/api/official-documents/${encodeURIComponent(document.id)}/download`} className="text-xs font-semibold text-[#16834A] hover:underline">Download</a>
+                <a href={apiUrl(`/official-documents/${encodeURIComponent(document.id)}/download`)} className="text-xs font-semibold text-[#16834A] hover:underline">Download</a>
               </div>
             ))}
             {!loading && officialDocuments.length === 0 && <p className="px-5 py-6 text-sm text-[#737373]">No official documents are available.</p>}
