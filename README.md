@@ -33,8 +33,9 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 
 ## Local development
 
-The frontend uses the deployed UniVault API at `https://univault-backend-ooh9.onrender.com`
-for both local development and production. `VITE_API_BASE_URL` is set in `.env.local`
-and `.env.production`; local frontend development does not require a local Flask server.
-Start the frontend with `npm run dev`. Vite validates the configured API URL for each
-mode and fails if an environment override points to a different backend.
+Local development uses same-origin `/api` requests through Vite's HTTPS proxy to
+`https://univault-backend-ooh9.onrender.com`; this keeps session cookies on localhost
+without weakening their security attributes. Production uses the Render API origin
+directly from `.env.production`. Start the frontend with `npm run dev`; a local Flask
+server is not required. Vite validates the configured API base and rejects conflicting
+environment overrides.

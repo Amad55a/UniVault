@@ -1,10 +1,12 @@
-const configuredApiOrigin = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
+const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
 
-if (!configuredApiOrigin) {
+if (!configuredApiBase) {
   throw new Error('VITE_API_BASE_URL must be configured before making API requests')
 }
 
-const API_BASE = `${configuredApiOrigin}/api`
+const API_BASE = configuredApiBase === '/api'
+  ? configuredApiBase
+  : `${configuredApiBase}/api`
 
 export function apiUrl(path: string) {
   return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`
@@ -171,10 +173,14 @@ async function request(path: string, options: RequestInit = {}) {
   let csrfHeader: Record<string, string> = {}
   if (options.method && options.method !== 'GET') {
     const csrfResponse = await fetch(apiUrl('/auth/csrf'), { credentials: 'include' })
-    if (csrfResponse.ok) {
-      const data = await csrfResponse.json()
-      csrfHeader = { 'X-CSRFToken': data.csrfToken }
+    const data = await csrfResponse.json().catch(() => ({}))
+    if (!csrfResponse.ok) {
+      throw new ApiError(data.error || 'Unable to prepare a secure request', csrfResponse.status)
     }
+    if (typeof data.csrfToken !== 'string') {
+      throw new Error('Unable to prepare a secure request')
+    }
+    csrfHeader = { 'X-CSRFToken': data.csrfToken }
   }
 
   const response = await fetch(apiUrl(path), {
