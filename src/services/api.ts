@@ -1,6 +1,10 @@
 const configuredApiOrigin = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
-const productionApiOrigin = 'https://univault-backend-ooh9.onrender.com'
-const API_BASE = `${configuredApiOrigin || (import.meta.env.PROD ? productionApiOrigin : '')}/api`
+
+if (!configuredApiOrigin) {
+  throw new Error('VITE_API_BASE_URL must be configured before making API requests')
+}
+
+const API_BASE = `${configuredApiOrigin}/api`
 
 export function apiUrl(path: string) {
   return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`

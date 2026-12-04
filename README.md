@@ -30,3 +30,11 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Local development
+
+The frontend uses the deployed UniVault API at `https://univault-backend-ooh9.onrender.com`
+for both local development and production. `VITE_API_BASE_URL` is set in `.env.local`
+and `.env.production`; local frontend development does not require a local Flask server.
+Start the frontend with `npm run dev`. Vite validates the configured API URL for each
+mode and fails if an environment override points to a different backend.
