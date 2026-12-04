@@ -1,12 +1,10 @@
-const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
+const configuredApiOrigin = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
 
-if (!configuredApiBase) {
+if (!configuredApiOrigin) {
   throw new Error('VITE_API_BASE_URL must be configured before making API requests')
 }
 
-const API_BASE = configuredApiBase === '/api'
-  ? configuredApiBase
-  : `${configuredApiBase}/api`
+const API_BASE = import.meta.env.DEV ? '/api' : `${configuredApiOrigin}/api`
 
 export function apiUrl(path: string) {
   return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`

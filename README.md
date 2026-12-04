@@ -34,8 +34,8 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 ## Local development
 
 Local development uses same-origin `/api` requests through Vite's HTTPS proxy to
-`https://univault-backend-ooh9.onrender.com`; this keeps session cookies on localhost
-without weakening their security attributes. Production uses the Render API origin
-directly from `.env.production`. Start the frontend with `npm run dev`; a local Flask
-server is not required. Vite validates the configured API base and rejects conflicting
-environment overrides.
+`https://api.univault.axmada.me`; this keeps session cookies on localhost without
+weakening their security attributes. Production uses the API origin directly from
+`.env.production`. Start the frontend with `npm run dev`; a local Flask server is not
+required. Vite validates the configured API origin and rejects conflicting environment
+overrides.

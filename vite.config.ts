@@ -2,15 +2,14 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, loadEnv } from 'vite'
 
-const renderApiOrigin = 'https://univault-backend-ooh9.onrender.com'
+const officialApiOrigin = 'https://api.univault.axmada.me'
 
 export default defineConfig((config) => {
   const env = loadEnv(config.mode, process.cwd(), 'VITE_')
-  const configuredApiBase = env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
-  const expectedApiBase = config.command === 'serve' ? '/api' : renderApiOrigin
+  const configuredApiOrigin = env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
 
-  if (configuredApiBase !== expectedApiBase) {
-    throw new Error(`VITE_API_BASE_URL must be ${expectedApiBase} for this Vite command`)
+  if (configuredApiOrigin !== officialApiOrigin) {
+    throw new Error(`VITE_API_BASE_URL must be ${officialApiOrigin} for this Vite command`)
   }
 
   return {
@@ -18,7 +17,7 @@ export default defineConfig((config) => {
     server: {
       proxy: {
         '/api': {
-          target: renderApiOrigin,
+          target: officialApiOrigin,
           changeOrigin: true,
           secure: true,
           cookieDomainRewrite: '',
